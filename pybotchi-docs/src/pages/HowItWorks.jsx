@@ -80,12 +80,16 @@ export default function HowItWorks() {
 
         <div className="architecture-diagram">
           <img
-            src="assets/action-life-cycle.png"
-            alt="PyBotchi Architecture Diagram"
+            src="assets/action-life-cycle.svg"
+            alt="PyBotchi action lifecycle: pre, child selection, children, post, cleanup"
             className="arch-diagram-img"
           />
           <p className="diagram-caption">
-            Hierarchical action execution with parent-child relationships (simplified: see Life Cycle Hooks for on_error, iteration, cleanup, and commit_context)
+            The action lifecycle at a glance. For every hook, decision, and early return, see the{' '}
+            <a href="assets/action-life-cycle-detailed.svg" target="_blank" rel="noreferrer">
+              detailed lifecycle diagram
+            </a>
+            .
           </p>
         </div>
 

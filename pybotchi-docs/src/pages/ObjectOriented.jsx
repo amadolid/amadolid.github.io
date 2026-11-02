@@ -29,11 +29,11 @@ class A0(Action):
     A1: ClassVar = A1
     A2: ClassVar = A2
 
-    # OR (docstrings aren't inherited, so repeat them for the tool description)
+    # OR (subclasses inherit the docstring, i.e. the tool description)
     # class A1(A1):
-    #    """Doc 1."""
+    #    pass
     # class A2(A2):
-    #    """Doc 2."""
+    #    pass
 
     # Additional Agents
     class A3(Action):

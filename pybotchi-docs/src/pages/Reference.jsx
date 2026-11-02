@@ -1272,7 +1272,10 @@ class OrchestratorAgent(GRPCAction):
         <h3>GRPCRemoteAction</h3>
         <p>
           Dynamically built proxy action that represents a remote server-side action.
-          Subclass to customize <code>__concurrent__</code> or to handle streaming events.
+          Subclass to customize <code>__concurrent__</code> or to handle streaming events. A local
+          override (a <code>GRPCRemoteAction</code> subclass named after the remote action) keeps
+          the remote description unless it writes its own docstring. Remote actions without a
+          description get an empty one.
         </p>
         <CodeBlock language="python">{`from google.protobuf.json_format import MessageToDict
 
@@ -1339,7 +1342,9 @@ conn = GRPCConnection(
           <strong>Server side</strong> — just a regular <code>Action</code> with{' '}
           <code>__groups__</code> set. <code>build_mcp_app</code> / <code>mount_mcp_app</code>{' '}
           scans all <code>Action</code> subclasses with <code>__groups__</code> and exposes
-          them as MCP tools automatically:
+          them as MCP tools automatically. Each action&apos;s docstring is sent as the tool
+          description exactly as written (on Python 3.12, multi-line docstrings keep their
+          indentation, so format them yourself):
         </p>
         <CodeBlock language="python">{`from pybotchi import Action, ActionReturn, Context
 
@@ -1418,7 +1423,10 @@ class MyAgent(MCPAction):
           Dynamically built proxy action for each MCP tool. Override to customize concurrent
           behavior or add pre/post logic around remote calls. Has a built-in{' '}
           <code>clean_content()</code> helper that handles all MCP content types (Text, Image,
-          Audio, EmbeddedResource, ResourceLink) and a progress callback.
+          Audio, EmbeddedResource, ResourceLink) and a progress callback. A local override (an{' '}
+          <code>MCPToolAction</code> subclass named after the remote tool) keeps the remote
+          description unless it writes its own docstring. Remote tools without a description get
+          an empty one.
         </p>
         <CodeBlock language="python">{`from pybotchi import ActionResult
 from pybotchi.mcp import MCPConnection, MCPContext, MCPToolAction

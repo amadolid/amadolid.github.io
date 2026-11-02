@@ -494,7 +494,8 @@ class GeneralChat(GRPCAction):
     __grpc_connections__ = [GRPCConnection("testing", "localhost:50051", ["group-1"])]
 
     class MathProblem(GRPCRemoteAction):
-        # This overrides the remote action configuration
+        # This overrides the remote action configuration.
+        # Without its own docstring, it keeps the remote action's description.
         __concurrent__ = True`}</CodeBlock>
 
       <h3>Core Capabilities</h3>

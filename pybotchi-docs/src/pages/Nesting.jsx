@@ -119,8 +119,10 @@ class GeneralChat(Action):
       <Note>
         The class docstring of each inner class becomes its <strong>tool description</strong> for
         the LLM tool-call. Override it in the subclass to give the tool a more contextual description
-        even when inheriting from a base action. Python doesn&apos;t inherit docstrings, so a
-        subclass without its own docstring has an empty tool description.
+        even when inheriting from a base action. Since v4.2.2, a subclass without its own
+        docstring inherits the nearest one in its class hierarchy (including PyBotchi&apos;s base
+        classes, e.g. &ldquo;Base Agent Action.&rdquo; for a bare <code>Action</code> subclass). Set{' '}
+        <code>__doc__ = &quot;&quot;</code> to send an empty description instead.
       </Note>
 
       <h3>Mixed Patterns</h3>

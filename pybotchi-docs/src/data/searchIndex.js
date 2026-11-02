@@ -26,7 +26,7 @@ export const SEARCH_INDEX = [
   { page: 'special', title: 'Special Attributes', section: '__temperature__', sectionId: '__temperature__', text: '__temperature__ override temperature model tool selection configurable_fields llm_temperature ConfigurableField' },
   { page: 'special', title: 'Special Attributes', section: '__default_tool__', sectionId: '__default_tool__', text: '__default_tool__ DEFAULT_ACTION suggested default tool selection prompt' },
   { page: 'special', title: 'Special Attributes', section: '__agent__', sectionId: '__agent__', text: '__agent__ mark agent type custom agent not inheritable' },
-  { page: 'nesting', title: 'Complex Nesting', section: 'Deep Hierarchies', sectionId: 'deep-hierarchies', text: 'nested agent hierarchy inheritance parent child deep levels composition inner class' },
+  { page: 'nesting', title: 'Complex Nesting', section: 'Deep Hierarchies', sectionId: 'deep-hierarchies', text: 'nested agent hierarchy inheritance parent child deep levels composition inner class docstring tool description inherited __doc__' },
   { page: 'runtime', title: 'Runtime Builder', section: 'add_child / remove_child', sectionId: 'add_child-remove_child', text: 'add_child remove_child dynamic graph modification runtime' },
   { page: 'runtime', title: 'Runtime Builder', section: 'Iteration Pattern', sectionId: 'iteration-pattern', text: '__max_iteration__ iteration loop circular fallback BREAK' },
   { page: 'runtime', title: 'Runtime Builder', section: 'Circular Actions', sectionId: 'circular-actions', text: 'circular direct indirect add_child self DefaultAction execute workflow loop' },

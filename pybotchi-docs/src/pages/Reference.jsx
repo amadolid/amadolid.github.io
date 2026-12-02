@@ -159,8 +159,9 @@ export default function Reference() {
           Type: <code>str | None</code> &nbsp;|&nbsp; Default: <code>None</code>
         </p>
         <p>
-          Replaces <code>{'${system}'}</code> in the tool-call prompt and the finalization prompt.
-          Also used as the MCP tool&apos;s system prompt when this action is exposed as a server.
+          Replaces <code>{'${system}'}</code> in the tool-call prompt. The finalization prompt
+          receives it through the rendered tool-call prompt (see{' '}
+          <code>__max_iteration_prompt__</code>). Also used as the MCP tool&apos;s system prompt when this action is exposed as a server.
           Falls back to <code>context.prompts[0]["content"]</code> when <code>None</code>.
         </p>
         <CodeBlock language="python">{`class CodeReviewer(Action):
@@ -251,18 +252,22 @@ class Router(Action):
         </p>
         <p>
           Replaces the entire tool-selection system prompt template. Supports placeholders:{' '}
-          <code>{'${tool_choice}'}</code> (the mode: <code>auto</code>, <code>any</code>, or{' '}
-          <code>required</code>), <code>{'${default}'}</code> (<code>__default_tool__</code>), and{' '}
+          <code>{'${default}'}</code> (<code>__default_tool__</code>) and{' '}
           <code>{'${system}'}</code>. Falls back to{' '}
           <code>DEFAULT_TOOL_CALL_PROMPT</code> (overridable via env var). The default template
           also contains <code>{'${addons}'}</code>, which the core never fills, so it renders empty
-          unless you override <code>child_selection_prompt</code>.
+          unless you override <code>child_selection_prompt</code>. The rendered result is also
+          used as <code>{'${system}'}</code> in the finalization prompt.
+        </p>
+        <p>
+          Since v4.3.0, <code>{'${tool_choice}'}</code> is no longer filled. A template that still
+          uses it gets an empty string in its place, with no error. The{' '}
+          <code>tool_choice</code> mode itself is unchanged: it is still sent to the LLM API.
         </p>
         <CodeBlock language="python">{`class MyAction(Action):
     __tool_call_prompt__: str | None = """
 \${system}
 
-Tool choice mode: \${tool_choice}
 Suggested default tool: \${default}
 """.strip()`}</CodeBlock>
       </div>
@@ -276,6 +281,13 @@ Suggested default tool: \${default}
           Replaces the finalization prompt used when <code>__max_iteration__</code> is
           exhausted. Supports <code>{'${system}'}</code>. Falls back to{' '}
           <code>DEFAULT_MAX_ITERATION_PROMPT</code> (overridable via env var).
+        </p>
+        <p>
+          Since v4.3.0, <code>{'${system}'}</code> is filled with the full rendered tool-selection
+          prompt (the output of <code>child_selection_prompt(context)</code>). Before, it was only{' '}
+          <code>__system_prompt__</code> or the conversation&apos;s system prompt. Overriding{' '}
+          <code>__tool_call_prompt__</code> or <code>child_selection_prompt</code> therefore
+          changes the finalization prompt too.
         </p>
       </div>
 
@@ -605,14 +617,20 @@ async def cleanup(self, context: Context) -> None:
 
       <div className="lifecycle-hook-section">
         <h3>child_selection_prompt</h3>
-        <CodeBlock language="python">{`def child_selection_prompt(self, context: Context, tool_choice: str) -> str:`}</CodeBlock>
+        <CodeBlock language="python">{`def child_selection_prompt(self, context: Context) -> str:`}</CodeBlock>
         <p>
           Called inside <code>child_selection()</code> to build the tool-selection system prompt
           string. Default: applies the <code>__tool_call_prompt__</code> template. A lighter
           override than rewriting all of <code>child_selection</code> — just return any string.
+          The default <code>max_iteration_prompt()</code> also calls it, so an override changes
+          the finalization prompt too.
         </p>
-        <CodeBlock language="python">{`def child_selection_prompt(self, context: Context, tool_choice: str) -> str:
-    base = super().child_selection_prompt(context, tool_choice)
+        <p>
+          Since v4.3.0, the <code>tool_choice</code> parameter has been removed. Overrides that
+          still accept it, or pass it to <code>super()</code>, raise <code>TypeError</code>.
+        </p>
+        <CodeBlock language="python">{`def child_selection_prompt(self, context: Context) -> str:
+    base = super().child_selection_prompt(context)
     user_role = context.metadata.get("user_role", "user")
     return f"[Role: {user_role}]\\n{base}"`}</CodeBlock>
       </div>
@@ -622,8 +640,9 @@ async def cleanup(self, context: Context) -> None:
         <CodeBlock language="python">{`def max_iteration_prompt(self, context: Context) -> str:`}</CodeBlock>
         <p>
           Called inside <code>on_max_iteration()</code> to build the finalization prompt string.
-          Default: applies the <code>__max_iteration_prompt__</code> template. Override to return
-          custom finalization instructions.
+          Default: applies the <code>__max_iteration_prompt__</code> template, filling{' '}
+          <code>{'${system}'}</code> with <code>child_selection_prompt(context)</code>. Override to
+          return custom finalization instructions.
         </p>
       </div>
 
@@ -1634,7 +1653,7 @@ class MyAction(Action):
     async def commit_context(self, parent: Context, child: Context) -> None: ...
     async def cleanup(self, context: Context) -> None: ...              # always runs, like finally
     async def child_selection(self, context, child_actions=None) -> tuple[list[Action], str]: ...
-    def child_selection_prompt(self, context, tool_choice) -> str: ...   # sync
+    def child_selection_prompt(self, context) -> str: ...                # sync
     def max_iteration_prompt(self, context) -> str: ...                  # sync
     async def get_child_actions(self, context) -> dict[str, type[Action]]: ...
     async def on_child_init_error(self, context, next_actions, cls, args, exc) -> str | None: ...
